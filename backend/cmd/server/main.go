@@ -14,8 +14,17 @@ func main() {
 		log.Println("No .env file found, using environment variables")
 	}
 
-	// Initialize Gin router
+	// Set Gin mode based on environment
+	if os.Getenv("GIN_MODE") == "" {
+		gin.SetMode(gin.DebugMode)
+	}
+
+	// Initialize Gin router (Default includes Logger and Recovery middleware)
 	r := gin.Default()
+
+	// Set trusted proxies (empty means trust no proxies, which is safer)
+	// In production, set this to your reverse proxy IPs
+	r.SetTrustedProxies(nil)
 
 	// Health check endpoint
 	r.GET("/health", func(c *gin.Context) {
