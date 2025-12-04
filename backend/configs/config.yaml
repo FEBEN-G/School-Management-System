@@ -1,0 +1,51 @@
+server:
+  port: 8080
+  host: "0.0.0.0"
+  mode: "debug" # debug, release, test
+
+database:
+  host: "localhost"
+  port: 5432
+  user: "postgres"
+  password: "postgres"
+  dbname: "school_management"
+  sslmode: "disable"
+  max_connections: 100
+  max_idle_connections: 10
+
+redis:
+  host: "localhost"
+  port: 6379
+  password: ""
+  db: 0
+
+storage:
+  provider: "digitalocean" # digitalocean, aws
+  bucket: "school-management-files"
+  region: "nyc3"
+  endpoint: ""
+
+sync:
+  batch_size: 500
+  sync_interval: 3600 # seconds
+  retry_attempts: 3
+
+security:
+  jwt_secret: "" # Set via environment variable
+  jwt_expiry: 3600 # seconds
+  refresh_token_expiry: 604800 # 7 days
+  bcrypt_cost: 12
+  rate_limit_per_minute: 60
+
+payments:
+  chapa:
+    public_key: "" # Set via environment variable
+    secret_key: "" # Set via environment variable
+  telebirr:
+    app_id: "" # Set via environment variable
+    app_key: "" # Set via environment variable
+
+logging:
+  level: "info" # debug, info, warn, error
+  format: "json" # json, text
+
