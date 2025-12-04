@@ -6,3 +6,4 @@ package models
 // TODO: Implement Teacher model with GORM
 // Fields: id, user_id, employee_no, hire_date, subject_specialty, created_at
 
+

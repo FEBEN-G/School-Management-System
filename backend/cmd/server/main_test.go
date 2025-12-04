@@ -36,3 +36,4 @@ func TestHealthEndpoint(t *testing.T) {
 	assert.Contains(t, w.Body.String(), "School Management System API")
 }
 
+
