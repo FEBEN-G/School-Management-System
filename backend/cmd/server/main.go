@@ -7,6 +7,8 @@ import (
 	"github.com/FEBEN-G/School-Management-System/internal/attendance"
 	"github.com/FEBEN-G/School-Management-System/internal/auth"
 	"github.com/FEBEN-G/School-Management-System/internal/classes"
+	"github.com/FEBEN-G/School-Management-System/internal/exams"
+	"github.com/FEBEN-G/School-Management-System/internal/grades"
 	"github.com/FEBEN-G/School-Management-System/internal/students"
 	"github.com/FEBEN-G/School-Management-System/internal/teachers"
 	"github.com/FEBEN-G/School-Management-System/internal/users"
@@ -39,6 +41,10 @@ func main() {
 		&models.Subject{},
 		&models.Enrollment{},
 		&models.Attendance{},
+		&models.Exam{},
+		&models.Mark{},
+		&models.GradeScale{},
+		&models.ReportArtifact{},
 	); err != nil {
 		log.Fatalf("failed to run migrations: %v", err)
 	}
@@ -74,6 +80,8 @@ func main() {
 		enrollSvc := students.NewEnrollmentService(db)
 		teacherSvc := teachers.NewService(db)
 		attendanceSvc := attendance.NewService(db)
+		examSvc := exams.NewService(db)
+		markSvc := grades.NewService(db)
 
 		// Auth routes
 		api.POST("/auth/login", authSvc.Login)
@@ -115,6 +123,18 @@ func main() {
 		teacher.Use(auth.AuthMiddleware(), auth.RequireRoles("teacher", "super_admin", "school_admin"))
 		{
 			teacher.POST("/attendance/bulk", attendanceSvc.BulkMarkAttendance)
+		}
+
+		// Exams & Marks (admin; extend to teachers if needed)
+		examsGroup := api.Group("")
+		examsGroup.Use(auth.AuthMiddleware(), auth.RequireRoles("super_admin", "school_admin"))
+		{
+			examsGroup.POST("/exams", examSvc.CreateExam)
+			examsGroup.GET("/exams", examSvc.ListExams)
+
+			examsGroup.POST("/marks", markSvc.CreateMark)
+			examsGroup.POST("/marks/bulk", markSvc.BulkCreateMarks)
+			examsGroup.GET("/marks", markSvc.ListMarks)
 		}
 	}
 
