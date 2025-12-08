@@ -141,3 +141,4 @@ cd "/home/feben/Documents/School managemnt system/school-management-system/backe
 ./scripts/fix_db_auth.sh
 ```
 
+

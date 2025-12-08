@@ -4,7 +4,11 @@ import (
 	"log"
 	"os"
 
+	"github.com/FEBEN-G/School-Management-System/internal/attendance"
 	"github.com/FEBEN-G/School-Management-System/internal/auth"
+	"github.com/FEBEN-G/School-Management-System/internal/classes"
+	"github.com/FEBEN-G/School-Management-System/internal/students"
+	"github.com/FEBEN-G/School-Management-System/internal/teachers"
 	"github.com/FEBEN-G/School-Management-System/internal/users"
 	"github.com/FEBEN-G/School-Management-System/internal/utils"
 	"github.com/FEBEN-G/School-Management-System/models"
@@ -27,8 +31,15 @@ func main() {
 		log.Fatalf("failed to connect to database: %v", err)
 	}
 
-	// Migrations (Phase 2: users table)
-	if err := db.AutoMigrate(&models.User{}); err != nil {
+	// Migrations (Phase 3: core entities)
+	if err := db.AutoMigrate(
+		&models.User{},
+		&models.Class{},
+		&models.Section{},
+		&models.Subject{},
+		&models.Enrollment{},
+		&models.Attendance{},
+	); err != nil {
 		log.Fatalf("failed to run migrations: %v", err)
 	}
 
@@ -58,6 +69,11 @@ func main() {
 
 		authSvc := auth.NewService(db)
 		userSvc := users.NewService(db)
+		classSvc := classes.NewService(db)
+		studentSvc := students.NewService(db)
+		enrollSvc := students.NewEnrollmentService(db)
+		teacherSvc := teachers.NewService(db)
+		attendanceSvc := attendance.NewService(db)
 
 		// Auth routes
 		api.POST("/auth/login", authSvc.Login)
@@ -70,6 +86,35 @@ func main() {
 		{
 			admin.GET("/users", userSvc.ListUsers)
 			admin.POST("/users", userSvc.CreateUser)
+			admin.GET("/users/:id", userSvc.GetUser)
+			admin.PUT("/users/:id", userSvc.UpdateUser)
+			admin.DELETE("/users/:id", userSvc.DeleteUser)
+
+			// Classes, sections, subjects
+			admin.POST("/classes", classSvc.CreateClass)
+			admin.GET("/classes", classSvc.ListClasses)
+			admin.POST("/sections", classSvc.CreateSection)
+			admin.GET("/sections", classSvc.ListSections)
+			admin.POST("/subjects", classSvc.CreateSubject)
+			admin.GET("/subjects", classSvc.ListSubjects)
+
+			// Students & Teachers
+			admin.POST("/students", studentSvc.CreateStudent)
+			admin.GET("/students", studentSvc.ListStudents)
+			admin.POST("/enrollments", enrollSvc.CreateEnrollment)
+			admin.GET("/enrollments", enrollSvc.ListEnrollments)
+			admin.POST("/teachers", teacherSvc.CreateTeacher)
+			admin.GET("/teachers", teacherSvc.ListTeachers)
+
+			// Attendance bulk (admin/teacher)
+			admin.POST("/attendance/bulk", attendanceSvc.BulkMarkAttendance)
+		}
+
+		// Teacher group: allow attendance bulk marking
+		teacher := api.Group("")
+		teacher.Use(auth.AuthMiddleware(), auth.RequireRoles("teacher", "super_admin", "school_admin"))
+		{
+			teacher.POST("/attendance/bulk", attendanceSvc.BulkMarkAttendance)
 		}
 	}
 

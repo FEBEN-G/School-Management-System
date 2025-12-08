@@ -86,3 +86,4 @@ func GetTokenTTL(envKey string, fallback int64) time.Duration {
 
 	return time.Duration(val) * time.Second
 }
+

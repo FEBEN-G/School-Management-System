@@ -139,3 +139,4 @@ sudo -u postgres createuser -s your_username
 - Check `pg_hba.conf` allows local connections
 - Try using `sudo -u postgres` to run commands
 
+

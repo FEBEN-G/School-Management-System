@@ -83,3 +83,4 @@ git remote set-url origin https://github.com/FEBEN-G/School-Management-System.gi
 3. **Try SSH instead**: Set up SSH keys and use SSH URL instead of HTTPS.
 
 
+

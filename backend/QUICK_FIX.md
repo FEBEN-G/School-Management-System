@@ -73,3 +73,4 @@ psql -h localhost -U postgres -d school_management -c "SELECT 1;"
 go run cmd/server/main.go
 ```
 
+
